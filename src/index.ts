@@ -1,4 +1,5 @@
 import { openai } from "./clients/openai.ts";
+import { withRetry } from "./utils/withRetry.ts";
 
 const PERSONAS = {
   juridico:
@@ -13,31 +14,28 @@ async function chatWithPersona(
   persona: keyof typeof PERSONAS,
   question: string,
 ) {
-  const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [
-      {
-        role: "system",
-        content: PERSONAS[persona],
-      },
-      {
-        role: "user",
-        content: question,
-      },
-    ],
+  await withRetry(async () => {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: PERSONAS[persona],
+        },
+        {
+          role: "user",
+          content: question,
+        },
+      ],
+    });
+    const text = response.choices[0].message?.content ?? "";
+    if (text.length) {
+      console.log(text);
+    }
   });
-  const text = response.choices[0].message?.content ?? "";
-  if (text.length) {
-    console.log(text);
-  }
 }
 
 chatWithPersona(
   "juridico",
   "Explique o conceito de imposto de renda no Brasil.",
 );
-chatWithPersona(
-  "financeiro",
-  "Explique o conceito de imposto de renda no Brasil.",
-);
-chatWithPersona("programador", "Explique programacao orientada a objetos");
