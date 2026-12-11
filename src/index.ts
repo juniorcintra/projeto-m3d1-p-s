@@ -5,17 +5,16 @@ const response = await openai.chat.completions.create({
   messages: [
     {
       role: "user",
-      content: "Qual a capital do Brasil?",
-    },
-    {
-      role: "assistant",
-      content: "A capital do Brasil é Brasília.",
-    },
-    {
-      role: "user",
-      content: "E da argentina?",
+      content:
+        "Me explique RAG em 3 paragrafos como se eu fosse uma pessoa leiga em IA.",
     },
   ],
+  stream: true,
 });
 
-console.log(response.choices[0].message.content);
+for await (const chunk of response) {
+  const text = chunk.choices[0].delta?.content ?? "";
+  if (text.length) {
+    process.stdout.write(text);
+  }
+}
